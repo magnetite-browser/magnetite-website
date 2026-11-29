@@ -724,18 +724,17 @@ const version = await latestVersion();
       <div>
         <p class="flex items-center gap-3">
           <span class="eyebrow">Mobile</span>
-          <span class="beta">Out now</span>
+          <span class="beta">{MOBILE.some((m) => m.appStore) ? "Out now" : "Coming soon"}</span>
         </p>
         <h2 id="mobile-title" class="section-title mt-5 font-display">Your sidebar, in your pocket.</h2>
         <p class="mt-5 max-w-lg text-lg leading-relaxed text-secondary">
-          Magnetite for iPhone and iPad is on the App Store, Android follows. Your spaces, favorites and pinned tabs
-          arrive from your computer through the encrypted sync, and a page you started on the phone can be picked up on
-          the desktop.
+          {mobileStatus} Your spaces, favorites and pinned tabs arrive from your computer through the encrypted sync,
+          and a page you started on the phone can be picked up on the desktop.
         </p>
         <div class="mt-9 flex flex-wrap gap-3">
           {MOBILE.flatMap((m) => (m.appStore ? <AppStoreBadge href={m.appStore} /> : []))}
         </div>
-        <p class="mt-6 text-sm text-muted">Android: no date yet. Like the desktop browser: no account, no telemetry.</p>
+        <p class="mt-6 text-sm text-muted">Like the desktop browser: no account, no telemetry.</p>
       </div>
 
       <!-- A drawing of the apps, not a screenshot -->
