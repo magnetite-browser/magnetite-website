@@ -186,7 +186,7 @@ export const PLATFORMS: readonly Platform[] = [
     status: "Coming soon",
     ready: false,
     requirements: "Windows 10 or newer",
-    note: "Until the ARM64 installer is out, the x86_64 one runs on Windows on ARM through Windows' own emulation.",
+    note: "Until the ARM64 installer is out, the x86_64 one runs on Windows 11 on ARM through Windows' own emulation (Windows 10 on ARM cannot run it).",
   },
 ];
 
