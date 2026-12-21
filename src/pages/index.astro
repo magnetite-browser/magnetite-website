@@ -270,7 +270,7 @@ const facts: { title: string; text: string }[] = [
 const faq: { q: string; a: string }[] = [
   {
     q: "Which platforms?",
-    a: `macOS 13 or later, Linux (x86_64 and ARM64) and ${windows}. Magnetite is developed and used daily on Macs with Apple silicon; the packages for ${STAGE.lessTested} are less tested. ${PLATFORMS.flatMap((p) => p.note ?? []).join(" ")} ${mobileStatus}`,
+    a: `macOS 13 or later, Linux (x86_64 and ARM64) and ${windows}. Magnetite is developed and used daily on Macs with Apple silicon; the packages for ${STAGE.lessTested} are less tested. ${[...new Set(PLATFORMS.flatMap((p) => p.note ?? []))].join(" ")} ${mobileStatus}`,
   },
   {
     q: "Is it free?",

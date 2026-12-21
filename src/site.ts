@@ -12,7 +12,7 @@ export const DEFAULT_BRANCH = "main";
  * GitHub cannot be reached then. Without the "v"; null would mean "no release yet".
  * It has to be a release with a package for every platform marked `ready` below.
  */
-export const FALLBACK_VERSION: string | null = "0.0.9";
+export const FALLBACK_VERSION: string | null = "0.0.32";
 
 /** Where to report vulnerabilities; same value as in SECURITY.md. */
 export const SECURITY_CONTACT = "security@magnetitebrowser.org";
@@ -183,10 +183,10 @@ export const PLATFORMS: readonly Platform[] = [
     os: "Windows",
     arch: "ARM64",
     asset: (v) => `Magnetite-${v}-windows-aarch64-setup.exe`,
-    status: "Coming soon",
-    ready: false,
+    status: "Available",
+    ready: true,
     requirements: "Windows 10 or newer",
-    note: "Until the ARM64 installer is out, the x86_64 one runs on Windows 11 on ARM through Windows' own emulation (Windows 10 on ARM cannot run it).",
+    note: "The installer is not signed yet, so Windows warns before it starts.",
   },
 ];
 
