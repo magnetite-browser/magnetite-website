@@ -10,10 +10,9 @@ import type { SceneId } from "../demo/api";
 import { latestVersion } from "../github";
 import { BREW_INSTALL, MOBILE, PLATFORMS, STAGE, docs, downloadUrl, mobileStatus, repo, systems } from "../site";
 
-/** The Windows packages for the platform FAQ: "Windows 10 or newer (x86_64)". */
-const windows = PLATFORMS.filter((p) => p.os === "Windows")
-  .map((p) => `${p.requirements} (${p.arch})`)
-  .join(", ");
+/** The Windows packages out now, for the platform FAQ: "Windows 10 or newer (x86_64 and ARM64)". */
+const windowsOut = PLATFORMS.filter((p) => p.os === "Windows" && p.status === "Available");
+const windows = `${windowsOut[0]?.requirements ?? "Windows"} (${new Intl.ListFormat("en-GB").format(windowsOut.map((p) => p.arch))})`;
 
 const ticker = [
   "Sidebar tabs",

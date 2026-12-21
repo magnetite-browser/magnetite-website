@@ -178,6 +178,16 @@ export const PLATFORMS: readonly Platform[] = [
     requirements: "Windows 10 or newer",
     note: "The installer is not signed yet, so Windows warns before it starts.",
   },
+  {
+    id: "windows-aarch64",
+    os: "Windows",
+    arch: "ARM64",
+    asset: (v) => `Magnetite-${v}-windows-aarch64-setup.exe`,
+    status: "Coming soon",
+    ready: false,
+    requirements: "Windows 10 or newer",
+    note: "Until the ARM64 installer is out, the x86_64 one runs on Windows on ARM through Windows' own emulation.",
+  },
 ];
 
 /** The systems whose packages have a status, as one phrase: "macOS, Linux and Windows". */
