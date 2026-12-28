@@ -131,6 +131,67 @@ export type Platform = {
   note?: string;
 };
 
+/** Linux CPUs by their name in release files, as the pages label them. */
+export const LINUX_ARCHS = { x86_64: "x86_64", aarch64: "ARM64" } as const;
+export type LinuxArch = keyof typeof LINUX_ARCHS;
+
+export type LinuxFormat = "rpm" | "deb" | "AppImage" | "tar.gz";
+
+/** A Linux release file, as scripts/linux-packages.sh, linux-appimage.sh and build.sh name it. */
+export const linuxAsset = (version: string, arch: LinuxArch, format: LinuxFormat): string =>
+  `magnetite-${version}-linux-${arch}.${format}`;
+
+/** Direct link to a Linux release file, or null while there is no release. */
+export const linuxDownloadUrl = (version: string | null, arch: LinuxArch, format: LinuxFormat): string | null =>
+  version === null ? null : `${repo.releases}/download/v${version}/${linuxAsset(version, arch, format)}`;
+
+const LINUX_REQUIREMENTS = "GTK 3, NSS, ALSA, GBM and the usual Chromium libraries";
+
+/** Magnetite's dnf and apt repository (ADR-0011 in the browser's repository). */
+export const PACKAGE_REPO = "https://packages.magnetitebrowser.org";
+
+/**
+ * Adding the package repository by hand. The commands write the same key and
+ * repository files that the rpm and deb install (packaging/linux/ in the
+ * browser's repository), byte for byte, so the package later takes them over
+ * unchanged.
+ */
+export const LINUX_REPOS = [
+  {
+    format: "rpm",
+    manager: "dnf",
+    systems: "Fedora, RHEL and their relatives",
+    install: `sudo curl -fsSLo /etc/pki/rpm-gpg/RPM-GPG-KEY-magnetite \\
+  ${PACKAGE_REPO}/repo-key.asc
+sudo tee /etc/yum.repos.d/magnetite.repo >/dev/null <<'EOF'
+[magnetite]
+name=Magnetite
+baseurl=${PACKAGE_REPO}/rpm/
+enabled=1
+# Fedora's default (False) would fail every dnf run while our host is down.
+skip_if_unavailable=True
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-magnetite
+EOF
+sudo dnf install magnetite`,
+  },
+  {
+    format: "deb",
+    manager: "apt",
+    systems: "Debian, Ubuntu and their relatives",
+    install: `sudo curl -fsSLo /usr/share/keyrings/magnetite.asc \\
+  ${PACKAGE_REPO}/repo-key.asc
+sudo tee /etc/apt/sources.list.d/magnetite.sources >/dev/null <<'EOF'
+Types: deb
+URIs: ${PACKAGE_REPO}/deb/
+Suites: ./
+Signed-By: /usr/share/keyrings/magnetite.asc
+EOF
+sudo apt update && sudo apt install magnetite`,
+  },
+] as const;
+
 export const PLATFORMS: readonly Platform[] = [
   {
     id: "macos-aarch64",
@@ -154,19 +215,19 @@ export const PLATFORMS: readonly Platform[] = [
     id: "linux-x86_64",
     os: "Linux",
     arch: "x86_64",
-    asset: (v) => `magnetite-${v}-linux-x86_64.tar.gz`,
+    asset: (v) => linuxAsset(v, "x86_64", "AppImage"),
     status: "Available",
     ready: true,
-    requirements: "GTK 3, NSS, ALSA, GBM and the usual Chromium libraries",
+    requirements: LINUX_REQUIREMENTS,
   },
   {
     id: "linux-aarch64",
     os: "Linux",
     arch: "ARM64",
-    asset: (v) => `magnetite-${v}-linux-aarch64.tar.gz`,
+    asset: (v) => linuxAsset(v, "aarch64", "AppImage"),
     status: "Available",
     ready: true,
-    requirements: "GTK 3, NSS, ALSA, GBM and the usual Chromium libraries",
+    requirements: LINUX_REQUIREMENTS,
   },
   {
     id: "windows-x86_64",

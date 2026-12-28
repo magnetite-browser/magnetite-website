@@ -4,7 +4,22 @@ import PageHeader from "../components/PageHeader.astro";
 import Icon from "../components/Icon.astro";
 import AppStoreBadge from "../components/AppStoreBadge.astro";
 import { latestVersion } from "../github";
-import { BREW_INSTALL, MOBILE, NODE_VERSION, PLATFORMS, STAGE, docs, downloadUrl, mobileStatus, repo, systems } from "../site";
+import {
+  BREW_INSTALL,
+  LINUX_ARCHS,
+  LINUX_REPOS,
+  MOBILE,
+  NODE_VERSION,
+  PLATFORMS,
+  STAGE,
+  docs,
+  downloadUrl,
+  linuxDownloadUrl,
+  mobileStatus,
+  repo,
+  systems,
+  type LinuxArch,
+} from "../site";
 
 const version = await latestVersion();
 const released = version !== null;
@@ -12,6 +27,7 @@ const groups = (["macOS", "Linux", "Windows"] as const).map((os) => ({
   os,
   platforms: PLATFORMS.filter((p) => p.os === os),
 }));
+const linuxArchs = Object.entries(LINUX_ARCHS) as [LinuxArch, string][];
 ---
 
 <Base
@@ -47,8 +63,48 @@ const groups = (["macOS", "Linux", "Windows"] as const).map((os) => ({
       <div class="mt-6 space-y-8">
         {
           groups.map((g) => (
-            <div>
+            <div id={g.os.toLowerCase()}>
               <h3 class="text-sm font-semibold uppercase tracking-wider text-muted">{g.os}</h3>
+              {g.os === "Linux" && (
+                <>
+                  <p class="mt-3 leading-relaxed text-secondary">
+                    Add Magnetite’s package repository and install from it: your system’s updates keep Magnetite current,
+                    and the package sets up the sandbox and the menu entry. The package alone adds the repository too.
+                  </p>
+                  <ul class="mt-4 grid grid-cols-1 gap-3">
+                    {LINUX_REPOS.map((r) => (
+                      <li class="card spot flex flex-col gap-4 p-6" data-reveal>
+                        <div>
+                          <p class="text-lg font-semibold">
+                            {r.systems} <span class="font-normal text-secondary">· {r.manager}</span>
+                          </p>
+                          <p class="mt-1 text-sm text-muted">Add the repository and install:</p>
+                        </div>
+                        <code class="code-block">{r.install}</code>
+                        <div class="flex flex-wrap items-center gap-3">
+                          <span class="text-sm text-secondary">Or download the .{r.format}:</span>
+                          {linuxArchs.map(([arch, label]) => {
+                            const url = linuxDownloadUrl(version, arch, r.format);
+                            return url ? (
+                              <a href={url} class="btn btn-secondary">
+                                <Icon name="download" size={17} />
+                                {label}
+                              </a>
+                            ) : (
+                              <span class="btn btn-soon">{label}: coming soon</span>
+                            );
+                          })}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <p class="mt-6 leading-relaxed text-secondary">
+                    On any other distribution, use the AppImage: one file that you make executable and start, and
+                    that updates itself. Without the package’s setuid helper, Chromium’s sandbox needs user
+                    namespaces, which most distributions allow.
+                  </p>
+                </>
+              )}
               <ul class="mt-3 grid gap-3 sm:grid-cols-2">
                 {g.platforms.map((p) => {
                   const url = downloadUrl(p, version);
@@ -56,7 +112,8 @@ const groups = (["macOS", "Linux", "Windows"] as const).map((os) => ({
                     <li class="card spot flex flex-col gap-4 p-6" data-reveal>
                       <div>
                         <p class="text-lg font-semibold">
-                          {p.os} <span class="font-normal text-secondary">· {p.arch}</span>
+                          {p.os === "Linux" ? "AppImage" : p.os}{" "}
+                          <span class="font-normal text-secondary">· {p.arch}</span>
                         </p>
                         <p class="mt-1 text-sm text-secondary">{p.status}</p>
                         <p class="mt-1 text-sm text-muted">{p.requirements}</p>
@@ -79,6 +136,32 @@ const groups = (["macOS", "Linux", "Windows"] as const).map((os) => ({
                   );
                 })}
               </ul>
+              {g.os === "Linux" && (
+                <details class="mt-4">
+                  <summary class="link text-sm">Install by hand from the archive</summary>
+                  <div class="prose mt-3">
+                    <p>
+                      The archive is a folder you unpack and start with <code>./magnetite</code>. It does not update
+                      itself. It needs the libraries any Chromium browser needs (GTK 3, NSS, ALSA, GBM, libdrm,
+                      xkbcommon), and Chromium’s sandbox needs user namespaces. On Ubuntu 23.10 and later that takes an
+                      AppArmor profile. The package’s <a href={docs.linux}>README</a> has the commands.
+                    </p>
+                  </div>
+                  <div class="mt-4 flex flex-wrap items-center gap-3">
+                    {linuxArchs.map(([arch, label]) => {
+                      const url = linuxDownloadUrl(version, arch, "tar.gz");
+                      return url ? (
+                        <a href={url} class="btn btn-secondary">
+                          <Icon name="download" size={17} />
+                          {label} archive
+                        </a>
+                      ) : (
+                        <span class="btn btn-soon">{label}: coming soon</span>
+                      );
+                    })}
+                  </div>
+                </details>
+              )}
             </div>
           ))
         }
@@ -115,17 +198,6 @@ const groups = (["macOS", "Linux", "Windows"] as const).map((os) => ({
       </p>
       <code class="code-block mt-4">{BREW_INSTALL}</code>
       <p class="mt-3 text-sm text-secondary">On Linux, Homebrew installs the AppImage and adds Magnetite to your app launcher.</p>
-    </section>
-
-    <section aria-labelledby="linux-title" class="mt-16">
-      <h2 id="linux-title" class="font-display text-3xl font-semibold tracking-[-0.02em]">Linux notes</h2>
-      <div class="prose mt-3">
-        <p>
-          The Linux build is a folder you unpack and start with <code>./magnetite</code>. It needs the libraries any Chromium
-          browser needs (GTK 3, NSS, ALSA, GBM, libdrm, xkbcommon), and Chromium’s sandbox needs user namespaces. On Ubuntu
-          23.10 and later that takes an AppArmor profile. The package’s <a href={docs.linux}>README</a> has the commands.
-        </p>
-      </div>
     </section>
 
     <section aria-labelledby="source-title" class="mt-16">
